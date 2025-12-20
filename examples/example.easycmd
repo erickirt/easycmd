@@ -6,3 +6,7 @@ use > before and it will register
 > sudo ls
 
 > echo "Hello World" > output.txt
+
+```bash
+ls
+```

@@ -2,6 +2,26 @@ import * as vscode from "vscode";
 
 import { getContentToCheck } from "./helpers";
 
+const SHELL_CODE_FENCE_LANGUAGES = new Set([
+    "bash",
+    "sh",
+    "shell",
+    "zsh",
+    "powershell",
+    "pwsh",
+    "ps1",
+    "posh",
+    "cmd",
+    "bat",
+    "batch",
+    "fish",
+    "ksh",
+    "csh",
+    "tcsh",
+    "term",
+    "terminal",
+]);
+
 export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
     private attachCodeLens(codeLenses: vscode.CodeLens[], range: vscode.Range, commandText: string) {
         // copyToClipboard,
@@ -59,23 +79,51 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
         const codeLenses: vscode.CodeLens[] = [];
         const text = document.getText();
         const lines = text.split("\n");
+        let shellCodeFenceActive = false;
+        let currentFenceRange: vscode.Range | undefined;
 
         for (let i = 0; i < lines.length; i++) {
             const originalLine = lines[i];
+            const contentToCheck = getContentToCheck(originalLine);
+            const trimmedContent = contentToCheck.trim();
+
+            if (trimmedContent.startsWith("```")) {
+                if (shellCodeFenceActive) {
+                    shellCodeFenceActive = false;
+                    currentFenceRange = undefined;
+                    continue;
+                }
+
+                const fenceLanguage = getFenceLanguage(trimmedContent);
+
+                if (fenceLanguage && SHELL_CODE_FENCE_LANGUAGES.has(fenceLanguage)) {
+                    shellCodeFenceActive = true;
+                    currentFenceRange = new vscode.Range(i, 0, i, originalLine.length);
+                }
+
+                continue;
+            }
+
+            if (shellCodeFenceActive) {
+                if (!trimmedContent || trimmedContent.startsWith("#") || !currentFenceRange) {
+                    continue;
+                }
+
+                this.attachCodeLens(codeLenses, currentFenceRange, trimmedContent);
+                continue;
+            }
 
             // Check for patterns in comments or direct in line
-            const contentToCheck = getContentToCheck(originalLine);
-
             // Skip if no content after parsing (robust guard)
-            if (!contentToCheck) {
+            if (!trimmedContent) {
                 continue;
             }
 
             // Check if any of our patterns match
-            const matchedPattern = targetPatterns.find(pattern => contentToCheck.startsWith(pattern));
+            const matchedPattern = targetPatterns.find(pattern => trimmedContent.startsWith(pattern));
 
             if (matchedPattern) {
-                const commandText = contentToCheck.substring(matchedPattern.length).trim();
+                const commandText = trimmedContent.substring(matchedPattern.length).trim();
                 const range = new vscode.Range(i, 0, i, originalLine.length);
 
                 this.attachCodeLens(codeLenses, range, commandText);
@@ -84,4 +132,14 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
 
         return codeLenses;
     }
+}
+
+function getFenceLanguage(line: string): string | undefined {
+    const afterFence = line.slice(3).trim();
+
+    if (!afterFence) {
+        return undefined;
+    }
+
+    return afterFence.split(/\s+/)[0].toLowerCase();
 }

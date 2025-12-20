@@ -18,6 +18,12 @@ EasyCMD is a lightweight and efficient Visual Studio Code extension designed to 
 
 CodeLens will appear above these commands, allowing you to execute them quickly.
 
+ -   **Markdown Shell Code Block Support**  
+    Wrap commands inside fenced code blocks tagged with `bash`, `powershell`, `cmd`, `zsh`, etc., and CodeLens buttons automatically appear for every non-comment line without needing a prefix.  
+    This works across all file types, so you can keep documented snippets executable without switching contexts.  
+    The buttons render just above the opening fence so your snippet stays visually intact.
+    You can even embed these fences in commented regions (e.g., `// ```bash`) and EasyCMD will still recognize and activate the commands.
+
 ![CodeLens Example](https://github.com/lirrensi/easycmd/raw/master/images/img_code.png)
 
 -   **Run Commands in Different Terminal Modes**  
@@ -93,6 +99,18 @@ Please report all issues [here](https://github.com/lirrensi/easycmd/issues).
 -   **Keyboard Shortcuts** → Use `Ctrl+X` combinations for quick actions.
 
 3. In any file, add `easycmd > cmd > your-command` lines to use inline CodeLens features.
+
+4. Instead of prefixes, you can now put commands into markdown-style fences such as:
+
+```
+```bash
+echo "run this"
+ls
+```
+
+ VS Code will treat each runnable line as a command, and EasyCMD will expose the same CodeLens options without extra markers.
+
+    The buttons appear outside the fence (above the ``` line) so the snippet content stays untouched while remaining executable.
 
 ### Accessing EasyCMD Commands
 

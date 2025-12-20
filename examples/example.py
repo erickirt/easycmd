@@ -5,3 +5,11 @@
 # bash> ls
 
 # so it can be useful directly in comments
+
+# ```bash
+# ls
+# ```
+
+# ```powershell
+# ls
+# ```
