@@ -4,7 +4,8 @@ import * as vscode from "vscode";
 import * as path from "path";
 
 export function getContentToCheck(line: string): string {
-    const commentLine = line.match(/\/\/\s*(.*)|#\s*(.*)|<!--\s*(.*?)\s*-->|\/\*\s*(.*?)\s*\*\//);
+    // Only strip comment markers that appear at the beginning of the line
+    const commentLine = line.match(/^\s*(?:\/\/\s*(.*)|#\s*(.*)|<!--\s*(.*?)\s*-->|\/\*\s*(.*?)\s*\*\/)/);
     const contentToCheck = commentLine
         ? (commentLine[1] ?? commentLine[2] ?? commentLine[3] ?? commentLine[4] ?? "")
         : line;

@@ -80,7 +80,6 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
         const text = document.getText();
         const lines = text.split("\n");
         let shellCodeFenceActive = false;
-        let currentFenceRange: vscode.Range | undefined;
 
         for (let i = 0; i < lines.length; i++) {
             const originalLine = lines[i];
@@ -90,7 +89,6 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
             if (trimmedContent.startsWith("```")) {
                 if (shellCodeFenceActive) {
                     shellCodeFenceActive = false;
-                    currentFenceRange = undefined;
                     continue;
                 }
 
@@ -98,18 +96,25 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
 
                 if (fenceLanguage && SHELL_CODE_FENCE_LANGUAGES.has(fenceLanguage)) {
                     shellCodeFenceActive = true;
-                    currentFenceRange = new vscode.Range(i, 0, i, originalLine.length);
                 }
 
                 continue;
             }
 
             if (shellCodeFenceActive) {
-                if (!trimmedContent || trimmedContent.startsWith("#") || !currentFenceRange) {
+                const trimmedLine = originalLine.trim();
+
+                if (
+                    !trimmedLine ||
+                    trimmedLine.startsWith("#") ||
+                    trimmedLine.startsWith("//") ||
+                    trimmedLine.startsWith("/*")
+                ) {
                     continue;
                 }
 
-                this.attachCodeLens(codeLenses, currentFenceRange, trimmedContent);
+                const range = new vscode.Range(i, 0, i, originalLine.length);
+                this.attachCodeLens(codeLenses, range, trimmedLine);
                 continue;
             }
 

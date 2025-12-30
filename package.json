@@ -2,7 +2,7 @@
     "name": "easycmd",
     "displayName": "easycmd",
     "description": "A quality of life extension to run commands straight from the editor without endless copy paste. Adds code-lens quick buttons to run line as commands - works in every file with a special prefix or in own .easycmd files.",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "publisher": "lirrensi",
     "repository": "https://github.com/lirrensi/easycmd/",
     "icon": "images/Icon_128.png",
