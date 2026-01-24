@@ -2,6 +2,8 @@
 
 EasyCMD is a lightweight and efficient Visual Studio Code extension designed to make terminal command execution seamless and productive. With EasyCMD, you can quickly highlight, execute, and manage terminal commands directly from your editor. This extension includes features like command highlighting, CodeLens functionalities, and custom keybindings to improve your workflow.
 
+## GET => [VScode marketplace](https://marketplace.visualstudio.com/items?itemName=lirrensi.easycmd)
+
 ## Features
 
 -   **Easy Command Management in `.easycmd` Files**  
