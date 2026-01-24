@@ -102,14 +102,10 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
             }
 
             if (shellCodeFenceActive) {
-                const trimmedLine = originalLine.trim();
+                const lineToInspect = getContentToCheck(originalLine);
+                const trimmedLine = lineToInspect.trim();
 
-                if (
-                    !trimmedLine ||
-                    trimmedLine.startsWith("#") ||
-                    trimmedLine.startsWith("//") ||
-                    trimmedLine.startsWith("/*")
-                ) {
+                if (!trimmedLine) {
                     continue;
                 }
 
