@@ -22,6 +22,14 @@ const SHELL_CODE_FENCE_LANGUAGES = new Set([
     "terminal",
 ]);
 
+const DEFAULT_SHELL_COMMENT_PREFIXES = ["#"];
+
+const SHELL_LANGUAGE_COMMENT_PREFIXES: Record<string, string[]> = {
+    cmd: ["::", "rem", "@rem"],
+    bat: ["::", "rem", "@rem"],
+    batch: ["::", "rem", "@rem"],
+};
+
 export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
     private attachCodeLens(codeLenses: vscode.CodeLens[], range: vscode.Range, commandText: string) {
         // copyToClipboard,
@@ -80,6 +88,7 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
         const text = document.getText();
         const lines = text.split("\n");
         let shellCodeFenceActive = false;
+        let activeShellFenceLanguage: string | undefined;
 
         for (let i = 0; i < lines.length; i++) {
             const originalLine = lines[i];
@@ -89,6 +98,7 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
             if (trimmedContent.startsWith("```")) {
                 if (shellCodeFenceActive) {
                     shellCodeFenceActive = false;
+                    activeShellFenceLanguage = undefined;
                     continue;
                 }
 
@@ -96,6 +106,7 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
 
                 if (fenceLanguage && SHELL_CODE_FENCE_LANGUAGES.has(fenceLanguage)) {
                     shellCodeFenceActive = true;
+                    activeShellFenceLanguage = fenceLanguage;
                 }
 
                 continue;
@@ -105,7 +116,7 @@ export class EasyCmdCodeLensProvider implements vscode.CodeLensProvider {
                 const lineToInspect = getContentToCheck(originalLine);
                 const trimmedLine = lineToInspect.trim();
 
-                if (!trimmedLine) {
+                if (!trimmedLine || isShellCommentLine(trimmedLine, activeShellFenceLanguage)) {
                     continue;
                 }
 
@@ -143,4 +154,45 @@ function getFenceLanguage(line: string): string | undefined {
     }
 
     return afterFence.split(/\s+/)[0].toLowerCase();
+}
+
+function isShellCommentLine(line: string, language?: string): boolean {
+    const trimmed = line.trim();
+    if (!trimmed) {
+        return false;
+    }
+
+    const prefixes = new Set<string>(DEFAULT_SHELL_COMMENT_PREFIXES);
+    if (language) {
+        const extra = SHELL_LANGUAGE_COMMENT_PREFIXES[language];
+        if (extra) {
+            for (const prefix of extra) {
+                prefixes.add(prefix);
+            }
+        }
+    }
+
+    const lower = trimmed.toLowerCase();
+
+    for (const prefix of prefixes) {
+        const normalized = prefix.toLowerCase();
+
+        if (normalized === "::") {
+            if (lower.startsWith("::")) {
+                return true;
+            }
+            continue;
+        }
+
+        if (!lower.startsWith(normalized)) {
+            continue;
+        }
+
+        const remainder = lower.slice(normalized.length);
+        if (!remainder || /^\s/.test(remainder)) {
+            return true;
+        }
+    }
+
+    return false;
 }
