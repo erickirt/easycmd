@@ -74,7 +74,7 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
-    if: needs.build.outputs.version_changed == "true"
+    if: needs.build.outputs.version_changed == 'true'
     steps:
       - name: Download VSIX artifact
         uses: actions/download-artifact@v4
